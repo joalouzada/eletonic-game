@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ELETONIC GAMES | A No. 1 em Hardware Gamer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;700&family=Inter:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root { --pichau-purple: #7000ff; --dark-deep: #050505; --neon-glow: rgba(112, 0, 255, 0.4); }
+        body { background-color: var(--dark-deep); color: #e5e7eb; font-family: 'Inter', sans-serif; overflow-x: hidden; }
+        .font-gamer { font-family: 'Rajdhani', sans-serif; }
+        .purple-gradient { background: linear-gradient(135deg, #4c00b0 0%, #7000ff 100%); }
+        .glass { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.05); }
+        .product-card { transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .product-card:hover { transform: translateY(-10px); border-color: var(--pichau-purple); box-shadow: 0 10px 30px -10px var(--neon-glow); }
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 1000; overflow-y: auto; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .active { display: block; }
+        .btn-shine { position: relative; overflow: hidden; }
+        .btn-shine::after { content: ""; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: linear-gradient(45deg, transparent, rgba(255,255,255,0.2), transparent); transform: rotate(45deg); transition: 0.5s; }
+        .btn-shine:hover::after { left: 120%; }
+    </style>
+</head>
+<body>
+
+    <div id="toast" class="fixed bottom-10 left-10 z-[2000] bg-green-600 text-white px-6 py-3 rounded-lg font-bold shadow-2xl translate-y-20 transition-all duration-500 opacity-0">
+        <i class="fas fa-check-circle mr-2"></i> Item adicionado ao setup!
+    </div>
+
+    <div class="fixed bottom-6 right-6 z-[1000]">
+        <button onclick="toggleChat()" class="purple-gradient w-14 h-14 rounded-full shadow-2xl flex items-center justify-center text-2xl hover:scale-110 transition">
+            <i class="fas fa-comments"></i>
+        </button>
+        <div id="chatBox" class="hidden absolute bottom-20 right-0 w-80 bg-zinc-900 border border-purple-900 rounded-2xl shadow-2xl overflow-hidden">
+            <div class="bg-purple-700 p-4 font-bold flex justify-between">
+                <span>Suporte Online Eletonic</span>
+                <button onclick="toggleChat()">&times;</button>
+            </div>
+            <div class="p-4 h-64 overflow-y-auto text-sm space-y-3" id="chatContent">
+                <div class="bg-zinc-800 p-2 rounded">Olá! Sou o E-Bot. Como posso ajudar no seu upgrade hoje?</div>
+            </div>
+            <div class="p-2 border-t border-zinc-800 flex">
+                <input type="text" placeholder="Digite sua dúvida..." class="bg-transparent flex-1 outline-none text-xs p-2">
+                <button class="text-purple-500 p-2"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <nav class="bg-black/80 backdrop-blur-md border-b border-purple-900/50 sticky top-0 z-[100]">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex items-center justify-between gap-4">
+                <div class="flex items-center gap-2 cursor-pointer" onclick="location.reload()">
+                    <div class="w-10 h-10 purple-gradient rounded-lg flex items-center justify-center shadow-lg shadow-purple-500/20">
+                        <i class="fas fa-microchip text-xl"></i>
+                    </div>
+                    <h1 class="text-2xl font-black font-gamer tracking-tighter uppercase italic text-white">ELETONIC<span class="text-purple-600">GAMES</span></h1>
+                </div>
+
+                <div class="flex-1 max-w-xl hidden lg:block">
+                    <div class="relative">
+                        <input type="text" id="search" placeholder="Buscar RTX 4090, Teclado Razer, PC Gamer..." class="w-full bg-zinc-900 border border-zinc-800 rounded-full py-2.5 px-6 focus:outline-none focus:ring-2 ring-purple-600 transition-all">
+                        <i class="fas fa-search absolute right-4 top-3.5 text-zinc-500"></i>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-6">
+                    <div class="hidden md:flex flex-col text-right">
+                        <span class="text-[10px] text-zinc-500 uppercase font-bold">Atendimento</span>
+                        <span class="text-xs font-bold text-purple-400">(11) 4003-XXXX</span>
+                    </div>
+                    <div class="flex items-center gap-4 border-l border-zinc-800 pl-6">
+                        <button onclick="abrirPerfil()" class="hover:text-purple-500 transition relative">
+                            <i class="fas fa-user-shield text-xl"></i>
+                            <span class="absolute -top-1 -right-1 w-2 h-2 bg-green-500 rounded-full border border-black"></span>
+                        </button>
+                        <button onclick="abrirCarrinho()" class="purple-gradient p-2.5 rounded-xl hover:shadow-[0_0_15px_rgba(112,0,255,0.4)] transition relative">
+                            <i class="fas fa-shopping-cart"></i>
+                            <span id="cartCount" class="absolute -top-2 -right-2 bg-white text-purple-700 text-[10px] font-black w-5 h-5 rounded-full flex items-center justify-center">0</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="bg-zinc-950 border-b border-zinc-900 py-3 overflow-x-auto whitespace-nowrap scrollbar-hide">
+        <div class="container mx-auto px-4 flex justify-between gap-8 text-[11px] font-bold uppercase tracking-widest text-zinc-400">
+            <div class="flex items-center gap-2"><i class="fas fa-pix text-purple-500"></i> 15% OFF NO PIX</div>
+            <div class="flex items-center gap-2"><i class="fas fa-truck-fast text-purple-500"></i> ENTREGA NINJA EM TODO BRASIL</div>
+            <div class="flex items-center gap-2"><i class="fas fa-shield-halved text-purple-500"></i> COMPRA 100% SEGURA</div>
+            <div class="flex items-center gap-2"><i class="fas fa-headset text-purple-500"></i> SUPORTE ESPECIALIZADO</div>
+        </div>
+    </div>
+
+    <main class="container mx-auto px-4 py-8">
+        
+        <section class="mb-12 rounded-3xl overflow-hidden relative group">
+            <div class="absolute inset-0 bg-gradient-to-r from-black via-transparent to-transparent z-10"></div>
+            <img src="https://images.unsplash.com/photo-1542751371-adc38448a05e?w=1600" class="w-full h-[400px] object-cover group-hover:scale-105 transition duration-700">
+            <div class="absolute top-1/2 -translate-y-1/2 left-12 z-20 max-w-md">
+                <span class="bg-purple-600 text-xs font-bold px-3 py-1 rounded-full mb-4 inline-block">LANÇAMENTO 2026</span>
+                <h2 class="text-6xl font-black font-gamer italic mb-4">RTX 5090 <br><span class="text-purple-500 text-4xl leading-none">JÁ DISPONÍVEL</span></h2>
+                <p class="text-zinc-400 mb-6">Domine o campo de batalha com a tecnologia de próxima geração.</p>
+                <button class="purple-gradient px-8 py-4 rounded-lg font-black italic hover:shadow-2xl transition btn-shine">CONFIRA AGORA</button>
+            </div>
+            <div class="absolute bottom-6 right-12 z-20 bg-black/80 p-4 rounded-xl border border-purple-500/30 backdrop-blur">
+                <p class="text-[10px] text-zinc-400 uppercase">Oferta Expira em:</p>
+                <div id="countdown" class="text-2xl font-black text-purple-500 font-gamer tracking-widest">00:00:00</div>
+            </div>
+        </section>
+
+        <div class="flex justify-between items-end mb-8">
+            <h3 class="text-2xl font-black italic border-l-4 border-purple-600 pl-4 uppercase">Destaques da Semana</h3>
+            <div class="flex gap-2">
+                <button class="bg-zinc-900 p-2 rounded hover:bg-purple-600 transition"><i class="fas fa-chevron-left"></i></button>
+                <button class="bg-zinc-900 p-2 rounded hover:bg-purple-600 transition"><i class="fas fa-chevron-right"></i></button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-6" id="productGrid">
+            </div>
+
+        <section class="mt-20 py-10 border-t border-zinc-900 flex flex-wrap justify-center gap-12 opacity-40 grayscale hover:grayscale-0 transition duration-500">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/b/b5/PayPal.svg" class="h-8">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/5/5e/Visa_Inc._logo.svg" class="h-6">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/2/2a/Mastercard-logo.svg" class="h-10">
+            <div class="flex items-center gap-2 text-white font-bold"><i class="fas fa-lock"></i> SSL SECURE</div>
+            <div class="flex items-center gap-2 text-white font-bold"><i class="fas fa-box"></i> PACK SECURE</div>
+        </section>
+    </main>
+
+    <footer class="bg-black border-t border-zinc-900 pt-16 pb-8">
+        <div class="container mx-auto px-4 grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+            <div>
+                <h4 class="font-black italic text-purple-500 mb-6">ELETONIC GAMES</h4>
+                <p class="text-sm text-zinc-500 leading-relaxed">A maior loja de hardware do Brasil. Qualidade, preço justo e entrega rápida. Onde os campeões se equipam.</p>
+            </div>
+            <div>
+                <h4 class="font-bold text-white mb-6 uppercase text-sm">Institucional</h4>
+                <ul class="text-sm text-zinc-500 space-y-3">
+                    <li class="hover:text-purple-500 cursor-pointer">Quem Somos</li>
+                    <li class="hover:text-purple-500 cursor-pointer">Termos de Compra</li>
+                    <li class="hover:text-purple-500 cursor-pointer">Políticas de Privacidade</li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-bold text-white mb-6 uppercase text-sm">Dúvidas</h4>
+                <ul class="text-sm text-zinc-500 space-y-3">
+                    <li class="hover:text-purple-500 cursor-pointer">Como Comprar</li>
+                    <li class="hover:text-purple-500 cursor-pointer">Prazos de Entrega</li>
+                    <li class="hover:text-purple-500 cursor-pointer">Garantia</li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-bold text-white mb-6 uppercase text-sm">Newsletter</h4>
+                <div class="flex">
+                    <input type="text" placeholder="Seu e-mail" class="bg-zinc-900 border border-zinc-800 p-2 rounded-l w-full outline-none focus:border-purple-600">
+                    <button class="purple-gradient px-4 rounded-r font-bold text-xs uppercase">Assinar</button>
+                </div>
+            </div>
+        </div>
+        <div class="text-center text-zinc-700 text-[10px] border-t border-zinc-950 pt-8">
+            © 2026 ELETONIC GAMES LTDA - CNPJ: 00.000.000/0001-00 - TRÊS RIOS, RJ
+        </div>
+    </footer>
+
+    <div id="modalDetail" class="modal-overlay">
+        <div class="container mx-auto px-4 py-10 min-h-screen flex items-center justify-center">
+            <div class="bg-zinc-900 rounded-3xl w-full max-w-5xl overflow-hidden shadow-2xl border border-purple-500/20">
+                <div class="p-8 md:p-12 relative">
+                    <button onclick="closeModals()" class="absolute top-6 right-8 text-4xl text-zinc-600 hover:text-white">&times;</button>
+                    <div id="detailBody" class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                        </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalCheckout" class="modal-overlay">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-zinc-950 border border-purple-600 w-full max-w-lg rounded-2xl shadow-3xl overflow-hidden">
+                <div class="purple-gradient p-6 text-center">
+                    <h3 class="text-xl font-black italic italic tracking-tighter uppercase">Finalizar Pedido</h3>
+                </div>
+                <div class="p-8 space-y-5">
+                    <div id="checkoutItems" class="space-y-2 border-b border-zinc-800 pb-4 max-h-40 overflow-y-auto"></div>
+                    <div class="flex justify-between items-center text-2xl font-black text-purple-500 mb-6">
+                        <span>Total:</span>
+                        <span id="checkoutTotal">R$ 0,00</span>
+                    </div>
+                    <div class="space-y-3">
+                        <label class="text-[10px] uppercase font-bold text-zinc-500">Forma de Pagamento</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button class="bg-zinc-800 border-2 border-purple-600 p-3 rounded-lg text-xs font-bold"><i class="fas fa-credit-card mr-2"></i> CARTÃO</button>
+                            <button class="bg-zinc-900 border-2 border-transparent p-3 rounded-lg text-xs font-bold hover:border-zinc-700"><i class="fas fa-pix mr-2"></i> PIX</button>
+                        </div>
+                        <input type="text" placeholder="Número do Cartão" class="w-full bg-zinc-900 border border-zinc-800 p-3 rounded text-sm outline-none focus:border-purple-600">
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="text" placeholder="Validade" class="bg-zinc-900 border border-zinc-800 p-3 rounded text-sm outline-none">
+                            <input type="text" placeholder="CVV" class="bg-zinc-900 border border-zinc-800 p-3 rounded text-sm outline-none">
+                        </div>
+                    </div>
+                    <button onclick="finalizarPagamento()" class="w-full purple-gradient py-5 rounded-xl font-black text-lg btn-shine shadow-lg shadow-purple-600/20">CONFIRMAR E PAGAR</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // BANCO DE DADOS ROBUSTO
+        const products = [
+            { id: 1, nome: "PC Gamer Eletonic Ultima G1", preco: 9450.00, cat: "PC Gamer", img: "https://images.unsplash.com/photo-1587831990711-23ca6441447b?w=600", imgs: ["https://images.unsplash.com/photo-1587831990711-23ca6441447b?w=800", "https://images.unsplash.com/photo-1591488320449-011701bb6704?w=800", "https://images.unsplash.com/photo-1547082299-de196ea013d6?w=800"], specs: "RTX 4070 Ti, i9-13900K, 32GB DDR5, SSD 2TB", aval: 5 },
+            { id: 2, nome: "Teclado Razer BlackWidow V4", preco: 1290.00, cat: "Razer", img: "https://images.unsplash.com/photo-1625842268584-8f3bd934369d?w=600", imgs: ["https://images.unsplash.com/photo-1625842268584-8f3bd934369d?w=800", "https://images.unsplash.com/photo-1511467687858-23d96c32e4ae?w=800", "https://images.unsplash.com/photo-1595044426077-d36d902885fe?w=800"], specs: "Switches Green, Chroma RGB, Layout ABNT2", aval: 5 },
+            { id: 3, nome: "Mouse Razer DeathAdder V3", preco: 750.00, cat: "Razer", img: "https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?w=600", imgs: ["https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?w=800", "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=800", "https://images.unsplash.com/photo-1613141411244-0e4ac259d217?w=800"], specs: "30K DPI, 63g Ultra Leve, Sensor Óptico", aval: 5 },
+            { id: 4, nome: "PC Gamer Entry Level", preco: 2999.00, cat: "Custo-Benefício", img: "https://images.unsplash.com/photo-1555617766-c94804975da3?w=600", imgs: ["https://images.unsplash.com/photo-1555617766-c94804975da3?w=800", "https://images.unsplash.com/photo-1593640408182-31c70c8268f5?w=800", "https://images.unsplash.com/photo-1587831990711-23ca6441447b?w=800"], specs: "GTX 1650, Ryzen 5 5500, 16GB RAM, SSD 480GB", aval: 4 },
+            { id: 5, nome: "Monitor Gamer 165Hz Curvo", preco: 1100.00, cat: "Periférico", img: "https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?w=600", imgs: ["https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?w=800", "https://images.unsplash.com/photo-1551645120-d70bfe84c826?w=800", "https://images.unsplash.com/photo-1547119957-637f8679db1e?w=800"], specs: "24 Polegadas, 1ms, FreeSync, Full HD", aval: 5 },
+            { id: 6, nome: "Headset Razer Kraken V3", preco: 890.00, cat: "Razer", img: "https://images.unsplash.com/photo-1612985109730-2274952ee13e?w=600", imgs: ["https://images.unsplash.com/photo-1612985109730-2274952ee13e?w=800", "https://images.unsplash.com/photo-1583333222044-2e3a7a489656?w=800", "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800"], specs: "Haptic Technology, RGB, Microfone Cardioide", aval: 5 },
+            { id: 7, nome: "PC Gamer Streamer Pro", preco: 14800.00, cat: "PC Gamer", img: "https://images.unsplash.com/photo-1603481588273-2f908a9a7a1b?w=600", imgs: ["https://images.unsplash.com/photo-1603481588273-2f908a9a7a1b?w=800", "https://images.unsplash.com/photo-1598550476439-6847785fce6e?w=800", "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=800"], specs: "RTX 4090, Ryzen 9 7950X, 64GB DDR5, Custom Loop", aval: 5 },
+            { id: 8, nome: "Mouse Gamer Redragon M711", preco: 150.00, cat: "Custo-Benefício", img: "https://images.unsplash.com/photo-1527814732934-94a1e5d195b0?w=600", imgs: ["https://images.unsplash.com/photo-1527814732934-94a1e5d195b0?w=800", "https://images.unsplash.com/photo-1613141411244-0e4ac259d217?w=800", "https://images.unsplash.com/photo-1563297007-0658b71c2d97?w=800"], specs: "10000 DPI, RGB Chroma, 7 Botões Programáveis", aval: 4 },
+            { id: 9, nome: "Teclado T-Dagger Bora", preco: 199.00, cat: "Custo-Benefício", img: "https://images.unsplash.com/photo-1595044426077-d36d902885fe?w=600", imgs: ["https://images.unsplash.com/photo-1595044426077-d36d902885fe?w=800", "https://images.unsplash.com/photo-1618384881928-22381ae2e1aa?w=800", "https://images.unsplash.com/photo-1511467687858-23d96c32e4ae?w=800"], specs: "Mecânico Switch Blue, TKL, Anti-Ghosting", aval: 4 },
+            { id: 10, nome: "Headset Havit H2002D", preco: 185.00, cat: "Custo-Benefício", img: "https://images.unsplash.com/photo-1583333222044-2e3a7a489656?w=600", imgs: ["https://images.unsplash.com/photo-1583333222044-2e3a7a489656?w=800", "https://images.unsplash.com/photo-1524678606370-a47ad25cb82a?w=800", "https://images.unsplash.com/photo-1612985109730-2274952ee13e?w=800"], specs: "Design de Metal, Som Equilibrado, P2 3.5mm", aval: 5 }
+        ];
+
+        let cart = [];
+
+        // RENDERIZAÇÃO INICIAL
+        function init() {
+            const grid = document.getElementById('productGrid');
+            grid.innerHTML = products.map(p => `
+                <div class="glass product-card rounded-2xl p-4 flex flex-col h-full">
+                    <div class="relative mb-4 cursor-pointer overflow-hidden rounded-xl" onclick="openDetail(${p.id})">
+                        <img src="${p.img}" class="w-full h-48 object-cover">
+                        <div class="absolute top-2 left-2 bg-black/70 text-[10px] px-2 py-1 rounded font-bold border border-purple-500/50 uppercase">${p.cat}</div>
+                    </div>
+                    <h4 class="font-bold text-sm h-10 mb-2 leading-tight">${p.nome}</h4>
+                    <div class="flex text-yellow-500 text-[10px] mb-4">
+                        ${'<i class="fas fa-star"></i>'.repeat(p.aval)}
+                        <span class="text-zinc-500 ml-2">(24 avaliações)</span>
+                    </div>
+                    <div class="mt-auto">
+                        <div class="text-[10px] text-zinc-500 line-through">R$ ${(p.preco * 1.15).toFixed(2)}</div>
+                        <div class="text-2xl font-black text-purple-500 mb-4 font-gamer">R$ ${p.preco.toLocaleString('pt-br', {minimumFractionDigits: 2})}</div>
+                        <button onclick="addToCart(${p.id})" class="w-full purple-gradient py-3 rounded-lg font-black text-xs uppercase italic btn-shine">Adicionar ao Carrinho</button>
+                    </div>
+                </div>
+            `).join('');
+            startCountdown();
+        }
+
+        // DETALHES DO PRODUTO (INSPECIONAR)
+        function openDetail(id) {
+            const p = products.find(i => i.id === id);
+            const body = document.getElementById('detailBody');
+            body.innerHTML = `
+                <div>
+                    <img id="mainDetailImg" src="${p.imgs[0]}" class="w-full h-[400px] object-cover rounded-2xl border border-purple-500/30 mb-4 shadow-2xl">
+                    <div class="grid grid-cols-3 gap-4">
+                        ${p.imgs.map(img => `<img src="${img}" onclick="document.getElementById('mainDetailImg').src='${img}'" class="h-20 w-full object-cover rounded-lg cursor-pointer border border-zinc-800 hover:border-purple-500 transition">`).join('')}
+                    </div>
+                </div>
+                <div class="flex flex-col justify-center">
+                    <h2 class="text-4xl font-black font-gamer italic text-white uppercase mb-2">${p.nome}</h2>
+                    <div class="flex items-center gap-4 mb-6">
+                        <span class="text-green-500 font-bold text-sm"><i class="fas fa-check-circle"></i> Em estoque</span>
+                        <span class="text-zinc-500 text-sm">Cod: ${1000 + p.id}</span>
+                    </div>
+                    <div class="bg-black/50 p-6 rounded-2xl border border-zinc-800 mb-8">
+                        <h4 class="text-xs font-bold uppercase text-zinc-500 mb-4 tracking-widest">Ficha Técnica</h4>
+                        <p class="text-zinc-300 text-sm leading-relaxed">${p.specs}</p>
+                    </div>
+                    <div class="mb-8">
+                        <span class="text-4xl font-black text-purple-500">R$ ${p.preco.toLocaleString('pt-br', {minimumFractionDigits: 2})}</span>
+                        <p class="text-xs text-zinc-500">Ou em 12x de R$ ${(p.preco / 10).toFixed(2)} sem juros</p>
+                    </div>
+                    <div class="flex gap-4">
+                        <button onclick="addToCart(${p.id})" class="flex-1 bg-zinc-800 py-4 rounded-xl font-black hover:bg-zinc-700 transition">ADICIONAR</button>
+                        <button onclick="buyNow(${p.id})" class="flex-[2] purple-gradient py-4 rounded-xl font-black italic btn-shine shadow-lg">COMPRAR AGORA</button>
+                    </div>
+                    <div class="mt-8 border-t border-zinc-800 pt-6">
+                        <div class="flex gap-4 mb-4">
+                            <div class="w-10 h-10 bg-purple-900/30 rounded-full flex items-center justify-center text-purple-500 font-bold">JB</div>
+                            <div>
+                                <p class="text-sm font-bold">João Batista <span class="text-yellow-500 ml-2">★★★★★</span></p>
+                                <p class="text-[11px] text-zinc-400 font-medium">Equipamento animal! A Eletonic é a melhor loja que já comprei.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('modalDetail').classList.add('active');
+        }
+
+        // FUNÇÕES DO CARRINHO
+        function addToCart(id) {
+            const p = products.find(i => i.id === id);
+            cart.push(p);
+            updateCartUI();
+            showToast();
+        }
+
+        function buyNow(id) {
+            const p = products.find(i => i.id === id);
+            cart = [p];
+            updateCartUI();
+            openCheckout();
+        }
+
+        function updateCartUI() {
+            document.getElementById('cartCount').innerText = cart.length;
+        }
+
+        function openCarrinho() {
+            if(cart.length === 0) return alert("Seu setup está vazio!");
+            openCheckout();
+        }
+
+        function openCheckout() {
+            const itemsDiv = document.getElementById('checkoutItems');
+            let total = 0;
+            itemsDiv.innerHTML = cart.map(p => {
+                total += p.preco;
+                return `<div class="flex justify-between items-center bg-white/5 p-3 rounded text-xs"><span>${p.nome}</span><b>R$ ${p.preco.toFixed(2)}</b></div>`;
+            }).join('');
+            document.getElementById('checkoutTotal').innerText = `R$ ${total.toLocaleString('pt-br', {minimumFractionDigits: 2})}`;
+            document.getElementById('modalCheckout').classList.add('active');
+        }
+
+        function finalizarPagamento() {
+            alert("🚀 SUCESSO! Seu pedido foi gerado.\n\nUm e-mail de confirmação foi enviado para sua conta Eletonic com o código de rastreio.");
+            cart = [];
+            updateCartUI();
+            closeModals();
+        }
+
+        // UTILITÁRIOS
+        function closeModals() {
+            document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active'));
+        }
+
+        function showToast() {
+            const t = document.getElementById('toast');
+            t.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => t.classList.add('translate-y-20', 'opacity-0'), 3000);
+        }
+
+        function toggleChat() {
+            document.getElementById('chatBox').classList.toggle('hidden');
+        }
+
+        function abrirPerfil() {
+            alert("PERFIL VERIFICADO: ELETONIC_ELITE_2026\nNível: Diamante\nE-mail: pichau_lover@gamer.com\nÚltimo pedido: PC Gamer Eletonic Ultima (Entregue)");
+        }
+
+        function startCountdown() {
+            let time = 3600 * 5; 
+            setInterval(() => {
+                time--;
+                const h = Math.floor(time / 3600).toString().padStart(2, '0');
+                const m = Math.floor((time % 3600) / 60).toString().padStart(2, '0');
+                const s = (time % 60).toString().padStart(2, '0');
+                document.getElementById('countdown').innerText = `${h}:${m}:${s}`;
+            }, 1000);
+        }
+
+        // BUSCA EM TEMPO REAL
+        document.getElementById('search').addEventListener('input', (e) => {
+            const q = e.target.value.toLowerCase();
+            const filtered = products.filter(p => p.nome.toLowerCase().includes(q));
+            // Simples filtro visual
+            const cards = document.querySelectorAll('.product-card');
+            products.forEach((p, i) => {
+                cards[i].style.display = p.nome.toLowerCase().includes(q) ? 'flex' : 'none';
+            });
+        });
+
+        window.onload = init;
+    </script>
+</body>
+</html>
